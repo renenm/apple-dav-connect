@@ -1,0 +1,125 @@
+{
+  "title": "Apple DAV Connect",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Apple DAV",
+        "description": "For iCloud, keep the default URLs and enter your Apple Account email and an [app-specific password](https://support.apple.com/en-us/102654). Leave a URL empty to disable that service.",
+        "data": {
+          "username": "Apple Account email or username",
+          "password": "App-specific password",
+          "carddav_url": "CardDAV contacts URL (HTTPS)",
+          "caldav_url": "CalDAV calendar and tasks URL (HTTPS)"
+        }
+      },
+      "sources": {
+        "title": "Select sources",
+        "description": "Choose the sources for Home Assistant. The integration accesses them in read-only mode. You can revise the selection later.",
+        "data": {
+          "address_books": "Address books",
+          "calendars": "Calendars",
+          "task_lists": "CalDAV task lists",
+          "native_todo": "Existing Home Assistant to-do lists",
+          "calendar_interval": "Refresh calendars and tasks every",
+          "contact_interval": "Refresh contacts every",
+          "first_name_only": "Show only first names for birthdays",
+          "include_completed": "Show completed tasks"
+        },
+        "data_description": {
+          "task_lists": "These lists are the collections the server exposes over CalDAV.",
+          "native_todo": "For modern Apple Reminders, select lists already synced by the Apple iCloud integration or the HA Companion app."
+        }
+      },
+      "reconfigure": {
+        "title": "Change account or servers",
+        "description": "Enter the app-specific password again. Home Assistant will then refresh the list of sources.",
+        "data": {
+          "username": "Apple Account email or username",
+          "password": "App-specific password",
+          "carddav_url": "CardDAV contacts URL (HTTPS)",
+          "caldav_url": "CalDAV calendar and tasks URL (HTTPS)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Apple DAV again",
+        "data": {
+          "password": "App-specific password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The server rejected the credentials or access.",
+      "cannot_connect": "The DAV server did not respond. Check the URL and connection.",
+      "invalid_url": "Use an HTTPS URL without embedded credentials, query or fragment.",
+      "unsafe_redirect": "The server referred to a different origin. Use the direct HTTPS service URL.",
+      "invalid_response": "The DAV response was invalid or incomplete.",
+      "no_collections": "No suitable address books or calendars were found. Check the URL.",
+      "not_found": "The DAV path was not found.",
+      "response_too_large": "The server response exceeded the size limit.",
+      "select_server": "Enter at least one server URL.",
+      "select_source": "Select at least one source.",
+      "invalid_todo_source": "Choose an existing to-do list from another HA integration."
+    },
+    "abort": {
+      "already_configured": "Apple DAV Connect is already configured.",
+      "reauth_successful": "The sign-in was updated.",
+      "reconfigure_successful": "The connection was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sources and sync",
+        "data": {
+          "address_books": "Address books",
+          "calendars": "Calendars",
+          "task_lists": "CalDAV task lists",
+          "native_todo": "Existing Home Assistant to-do lists",
+          "calendar_interval": "Refresh calendars and tasks every",
+          "contact_interval": "Refresh contacts every",
+          "first_name_only": "Show only first names for birthdays",
+          "include_completed": "Show completed tasks"
+        },
+        "data_description": {
+          "task_lists": "These lists are the collections the server exposes over CalDAV.",
+          "native_todo": "For modern Apple Reminders, select lists already synced by the Apple iCloud integration or the HA Companion app."
+        }
+      }
+    },
+    "error": {
+      "select_source": "Select at least one source.",
+      "invalid_todo_source": "Choose an existing to-do list from another HA integration."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "contacts": {
+        "name": "Apple DAV contacts"
+      },
+      "birthdays_today": {
+        "name": "Apple DAV birthdays today"
+      }
+    }
+  },
+  "services": {
+    "find_contacts": {
+      "name": "Find contacts",
+      "description": "Returns names and birthdays without birth years from the selected CardDAV address books. For administrators.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "At least two characters from the contact's display name."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Maximum number of matches, between 1 and 50."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "contacts_unavailable": {
+      "message": "The selected address books are not available yet."
+    }
+  }
+}

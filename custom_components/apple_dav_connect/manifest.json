@@ -1,0 +1,24 @@
+{
+  "domain": "apple_dav_connect",
+  "name": "Apple DAV Connect",
+  "after_dependencies": [
+    "local_calendar"
+  ],
+  "categories": [
+    "productivity_information.calendars_todos"
+  ],
+  "codeowners": [
+    "@renenm"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "cloud",
+    "network"
+  ],
+  "documentation": "https://github.com/renenm/apple-dav-connect#readme",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/renenm/apple-dav-connect/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,125 @@
+{
+  "title": "Apple DAV Connect",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Apple DAV verbinden",
+        "description": "Für iCloud sind die Server bereits eingetragen. Gib die vollständige Apple-Account-E-Mail und ein [App-spezifisches Passwort](https://support.apple.com/de-de/102654) ein. Ein leeres Adressfeld deaktiviert diesen Dienst.",
+        "data": {
+          "username": "Apple-Account-E-Mail oder Benutzername",
+          "password": "App-spezifisches Passwort",
+          "carddav_url": "CardDAV-Adresse für Kontakte (HTTPS)",
+          "caldav_url": "CalDAV-Adresse für Kalender und Aufgaben (HTTPS)"
+        }
+      },
+      "sources": {
+        "title": "Datenquellen auswählen",
+        "description": "Wähle die Datenquellen für Home Assistant. Die Integration liest sie ausschließlich. Du kannst diese Auswahl später ändern.",
+        "data": {
+          "address_books": "Adressbücher",
+          "calendars": "Kalender",
+          "task_lists": "CalDAV-Aufgabenlisten",
+          "native_todo": "Vorhandene Home-Assistant-Aufgabenlisten",
+          "calendar_interval": "Kalender und Aufgaben aktualisieren alle",
+          "contact_interval": "Kontakte aktualisieren alle",
+          "first_name_only": "Bei Geburtstagen nur Vornamen zeigen",
+          "include_completed": "Erledigte Aufgaben anzeigen"
+        },
+        "data_description": {
+          "task_lists": "Hier erscheinen Listen, die der Server als CalDAV-Sammlungen anbietet.",
+          "native_todo": "Für moderne Apple Reminders kannst du hier vorhandene Listen der HA-Integration Apple iCloud oder einer Companion-Synchronisierung verknüpfen."
+        }
+      },
+      "reconfigure": {
+        "title": "Zugang und Server ändern",
+        "description": "Gib das App-spezifische Passwort erneut ein. Danach ermittelt Home Assistant die verfügbaren Datenquellen neu.",
+        "data": {
+          "username": "Apple-Account-E-Mail oder Benutzername",
+          "password": "App-spezifisches Passwort",
+          "carddav_url": "CardDAV-Adresse für Kontakte (HTTPS)",
+          "caldav_url": "CalDAV-Adresse für Kalender und Aufgaben (HTTPS)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Apple DAV erneut anmelden",
+        "data": {
+          "password": "App-spezifisches Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Der Server hat die Anmeldung oder den Zugriff abgelehnt.",
+      "cannot_connect": "Der DAV-Server antwortet momentan nicht. Prüfe Adresse und Verbindung.",
+      "invalid_url": "Gib eine HTTPS-Adresse ohne eingebettete Zugangsdaten, Abfrage oder Fragment an.",
+      "unsafe_redirect": "Die Antwort verweist auf eine andere Herkunft. Verwende die direkte HTTPS-Adresse des Dienstes.",
+      "invalid_response": "Die Antwort des DAV-Servers war unvollständig oder ungültig.",
+      "no_collections": "Es wurden keine passenden Adressbücher oder Kalender gefunden. Prüfe die Adresse.",
+      "not_found": "Der DAV-Pfad wurde nicht gefunden.",
+      "response_too_large": "Die Antwort des Servers überschreitet die Größenbegrenzung.",
+      "select_server": "Gib mindestens eine Serveradresse an.",
+      "select_source": "Wähle mindestens eine Datenquelle aus.",
+      "invalid_todo_source": "Wähle eine vorhandene Aufgabenliste einer anderen HA-Integration."
+    },
+    "abort": {
+      "already_configured": "Apple DAV Connect ist bereits eingerichtet.",
+      "reauth_successful": "Die Anmeldung wurde aktualisiert.",
+      "reconfigure_successful": "Die Verbindung wurde aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Datenquellen und Abgleich",
+        "data": {
+          "address_books": "Adressbücher",
+          "calendars": "Kalender",
+          "task_lists": "CalDAV-Aufgabenlisten",
+          "native_todo": "Vorhandene Home-Assistant-Aufgabenlisten",
+          "calendar_interval": "Kalender und Aufgaben aktualisieren alle",
+          "contact_interval": "Kontakte aktualisieren alle",
+          "first_name_only": "Bei Geburtstagen nur Vornamen zeigen",
+          "include_completed": "Erledigte Aufgaben anzeigen"
+        },
+        "data_description": {
+          "task_lists": "Hier erscheinen Listen, die der Server als CalDAV-Sammlungen anbietet.",
+          "native_todo": "Für moderne Apple Reminders kannst du hier vorhandene Listen der HA-Integration Apple iCloud oder einer Companion-Synchronisierung verknüpfen."
+        }
+      }
+    },
+    "error": {
+      "select_source": "Wähle mindestens eine Datenquelle aus.",
+      "invalid_todo_source": "Wähle eine vorhandene Aufgabenliste einer anderen HA-Integration."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "contacts": {
+        "name": "Apple DAV Kontakte"
+      },
+      "birthdays_today": {
+        "name": "Apple DAV Geburtstage heute"
+      }
+    }
+  },
+  "services": {
+    "find_contacts": {
+      "name": "Kontakte suchen",
+      "description": "Liefert Namen und Geburtstag ohne Jahr aus den gewählten CardDAV-Adressbüchern. Für Administratoren.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Teil des Anzeigenamens mit mindestens zwei Zeichen."
+        },
+        "limit": {
+          "name": "Anzahl",
+          "description": "Maximale Trefferzahl zwischen 1 und 50."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "contacts_unavailable": {
+      "message": "Die ausgewählten Adressbücher sind noch nicht verfügbar."
+    }
+  }
+}
