@@ -22,7 +22,7 @@
           "native_todo": "Vorhandene Home-Assistant-Aufgabenlisten",
           "calendar_interval": "Kalender und Aufgaben aktualisieren alle",
           "contact_interval": "Kontakte aktualisieren alle",
-          "first_name_only": "Bei Geburtstagen nur Vornamen zeigen",
+          "first_name_only": "Bei Geburtstagen nur Vornamen ohne Alter zeigen",
           "include_completed": "Erledigte Aufgaben anzeigen"
         },
         "data_description": {
@@ -77,7 +77,7 @@
           "native_todo": "Vorhandene Home-Assistant-Aufgabenlisten",
           "calendar_interval": "Kalender und Aufgaben aktualisieren alle",
           "contact_interval": "Kontakte aktualisieren alle",
-          "first_name_only": "Bei Geburtstagen nur Vornamen zeigen",
+          "first_name_only": "Bei Geburtstagen nur Vornamen ohne Alter zeigen",
           "include_completed": "Erledigte Aufgaben anzeigen"
         },
         "data_description": {

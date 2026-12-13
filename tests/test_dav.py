@@ -32,13 +32,46 @@ from .dav_fixture import CONTACTS, EVENTS, TASKS, DavFixture, Response, ics
         ("unknown", None),
     ],
 )
-def test_vcard_preserves_names_but_only_birthday_month_and_day(value, birthday):
+def test_vcard_ignores_an_explicitly_omitted_year(value, birthday):
     card = f"FN:Muster\\, Tü\r\n te\r\nN:Muster;Tüte;;;\r\nitem1.BDAY;X-APPLE-OMIT-YEAR=1604:{value}"
     contact = parse_contact("1", card)
     assert contact.name == "Muster, Tüte"
     assert contact.display_name(True) == "Tüte"
     assert contact.birthday == birthday
+    assert contact.birth_year is None
     assert parse_contact("2", "BDAY:--0324") is None
+
+
+@pytest.mark.parametrize(
+    "birthday_line, label",
+    [
+        ("BDAY:1992-03-24", "Mara Beispiel (34 Jahre)"),
+        ("BDAY:19920324T000000Z", "Mara Beispiel (34 Jahre)"),
+        ("BDAY:--0324", "Mara Beispiel"),
+        ("BDAY:1604-03-24", "Mara Beispiel"),
+        ("BDAY;X-APPLE-OMIT-YEAR=1604:1604-03-24", "Mara Beispiel"),
+        ("BDAY:2025-02-29", "Mara Beispiel"),
+        ("BDAY:2027-03-24", "Mara Beispiel"),
+        ("BDAY:2026-03-24", "Mara Beispiel (0 Jahre)"),
+        ("BDAY:2025-03-24", "Mara Beispiel (1 Jahr)"),
+    ],
+)
+def test_birthday_label_uses_structured_name_and_valid_age(birthday_line, label):
+    contact = parse_contact("1", f"FN:Mara\nN:Beispiel;Mara;;;\n{birthday_line}")
+    assert contact.birthday_label(2026, False) == label
+    assert contact.birthday_label(2026, True) == "Mara"
+    with_display_name = parse_contact(
+        "1", f"FN:Mara Beispiel\nN:;Mara;;;\n{birthday_line}"
+    )
+    assert with_display_name.birthday_label(2026, False) == label
+
+
+@pytest.mark.parametrize("names", ["FN:Mara\nN:;Mara;;;", "FN:Mara", "N:;Mara;;;"])
+def test_birthday_label_if_only_one_name_is_available(names):
+    contact = parse_contact("1", f"{names}\nBDAY:1992-03-24")
+    assert contact.birthday_label(2026, False) == "Mara (34 Jahre)"
+    without_year = parse_contact("2", f"{names}\nBDAY:--0324")
+    assert without_year.birthday_label(2026, False) == "Mara"
 
 
 def test_discovery_incremental_sync_and_removal():

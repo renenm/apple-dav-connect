@@ -129,7 +129,7 @@ def _settings(
                 )
             ),
             vol.Required(
-                FIRST_NAME_ONLY, default=current.get(FIRST_NAME_ONLY, True)
+                FIRST_NAME_ONLY, default=current.get(FIRST_NAME_ONLY, False)
             ): bool,
             vol.Required(
                 INCLUDE_COMPLETED, default=current.get(INCLUDE_COMPLETED, False)
@@ -163,7 +163,7 @@ class AppleDavConfigFlow(ConfigFlow, domain=DOMAIN):
     """Use one app-specific password and verify both standard DAV services."""
 
     VERSION = 1
-    MINOR_VERSION = 1
+    MINOR_VERSION = 2
     _entry: ConfigEntry | None = None
 
     @staticmethod

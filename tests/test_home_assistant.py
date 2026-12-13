@@ -10,6 +10,7 @@ from homeassistant.helpers import entity_platform, entity_registry, translation
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
+from custom_components.apple_dav_connect.config_flow import AppleDavConfigFlow
 from custom_components.apple_dav_connect.const import (
     ADDRESS_BOOKS,
     APPLE_CALENDAR,
@@ -27,6 +28,7 @@ from custom_components.apple_dav_connect.const import (
     TASK_LISTS,
 )
 from custom_components.apple_dav_connect.dav import Collection
+from custom_components.apple_dav_connect.sensor import BirthdaysToday
 
 from .dav_fixture import DavFixture
 
@@ -126,7 +128,8 @@ async def verify_flow(hass, fixture):
     contact_id = entity_id("sensor", "contacts")
     birthday = hass.states.get(birth_id)
     assert birthday.state == "1"
-    assert birthday.attributes["names"] == ["Alma"]
+    assert birthday.attributes["names"] == ["Alma Beispiel"]
+    assert birthday.attributes["friendly_name"] == "Apple DAV birthdays today"
     assert birthday.attributes["date"] == dt_util.now().date().isoformat()
     assert "names" in birthday.state_info["unrecorded_attributes"]
     assert hass.states.get(contact_id).state == "1"
@@ -183,14 +186,14 @@ async def verify_flow(hass, fixture):
 
     options = await manager.options.async_init(entry.entry_id)
     values = options["data_schema"]({})
-    values[FIRST_NAME_ONLY] = False
+    values[FIRST_NAME_ONLY] = True
     values[INCLUDE_COMPLETED] = True
     values[CALENDAR_INTERVAL] = 7
     values[CONTACT_INTERVAL] = 3
     await manager.options.async_configure(options["flow_id"], values)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert entity_id("calendar", choices[CALENDARS][0]) == calendar_id
-    assert hass.states.get(birth_id).attributes["names"] == ["Alma Beispiel"]
+    assert hass.states.get(birth_id).attributes["names"] == ["Alma"]
     assert entry.runtime_data.contacts.update_interval == timedelta(hours=3)
 
     tasks = await hass.services.async_call(
@@ -260,3 +263,65 @@ def test_reminders_are_optional_if_apple_has_no_vtodo_collections(tmp_path):
             await hass.async_stop(force=True)
 
     asyncio.run(verify())
+
+
+def test_upgrade_enables_full_names_and_age_for_existing_birthdays_sensor(tmp_path):
+    async def verify():
+        hass = await make_hass(tmp_path)
+        fixture = DavFixture()
+        fixture.contact_birth_year = 2000
+        try:
+            with patch(
+                "custom_components.apple_dav_connect.async_get_clientsession",
+                return_value=fixture,
+            ):
+                await verify_birthday_upgrade(hass)
+        finally:
+            await hass.async_stop(force=True)
+
+    asyncio.run(verify())
+
+
+async def verify_birthday_upgrade(hass):
+    manager = hass.config_entries
+    registry = entity_registry.async_get(hass)
+    with (
+        patch.object(AppleDavConfigFlow, "MINOR_VERSION", 1),
+        patch.object(BirthdaysToday, "_attr_has_entity_name", False),
+    ):
+        form = await manager.flow.async_init(DOMAIN, context={"source": "user"})
+        form = await manager.flow.async_configure(
+            form["flow_id"],
+            {
+                "username": "fake@example.invalid",
+                "password": secrets.token_hex(8),
+                CARDDAV_URL: APPLE_CONTACTS,
+                CALDAV_URL: "",
+            },
+        )
+        values = form["data_schema"]({})
+        values[FIRST_NAME_ONLY] = True
+        values[CONTACT_INTERVAL] = 4
+        created = await manager.flow.async_configure(form["flow_id"], values)
+        entry = created["result"]
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert entry.minor_version == 1
+        unique_id = f"{entry.entry_id}_birthdays_today"
+        birthday_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
+        assert hass.states.get(birthday_id).attributes["names"] == ["Alma"]
+
+    old_data = dict(entry.data)
+    old_options = dict(entry.options)
+    assert await manager.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.minor_version == 2
+    assert entry.data == old_data
+    assert entry.options == {**old_options, FIRST_NAME_ONLY: False}
+    assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) == birthday_id
+    birthdays = hass.states.get(birthday_id)
+    expected_age = dt_util.now().year - 2000
+    assert birthdays.state == "1"
+    assert birthdays.attributes["names"] == [f"Alma Beispiel ({expected_age} Jahre)"]
+    assert birthdays.attributes["friendly_name"] == "Apple DAV birthdays today"
+    assert "names" in birthdays.state_info["unrecorded_attributes"]
+    assert await manager.async_unload(entry.entry_id)

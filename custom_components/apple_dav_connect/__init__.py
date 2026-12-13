@@ -30,6 +30,7 @@ from .const import (
     CONTACT_INTERVAL,
     DEFAULT_CONTACT_HOURS,
     DOMAIN,
+    FIRST_NAME_ONLY,
 )
 from .contacts import Contact, ContactReader
 from .coordinator import coordinator_for
@@ -123,6 +124,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ),
         supports_response=SupportsResponse.ONLY,
     )
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: AppleDavEntry) -> bool:
+    """Apply the birthday display default to existing installations once."""
+    if entry.version != 1:
+        return False
+    if entry.minor_version < 2:
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**entry.options, FIRST_NAME_ONLY: False},
+            minor_version=2,
+        )
     return True
 
 

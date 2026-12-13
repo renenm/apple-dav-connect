@@ -27,6 +27,8 @@ Nach dem Push prüft GitHub Actions beide HA-Versionen sowie die Integration mit
 3. Für die nächste Veröffentlichung `version` in `manifest.json` und das [Änderungsprotokoll](CHANGELOG.md) aktualisieren, Tests ausführen und einen passenden neuen Tag und eine GitHub Release erstellen.
 4. Eine neue Version im Marketplace oder in HACS installieren und einen bei Bedarf angebotenen Core-Neustart durchführen. `apple_dav_connect` und die stabilen Entitätskennungen erhalten die vorhandene Einrichtung. Bei einer Änderung des gespeicherten Schemas eine Config-Entry-Migration im Code hinterlegen.
 
+Mit Version 0.1.1 stellt die Migration einen vorhandenen Eintrag einmalig auf den vollständigen Namen mit Alter um. Daraufhin bleibt die Kurzform über **Konfigurieren → Bei Geburtstagen nur Vornamen ohne Alter zeigen** wählbar. Entitätskennung, Zugänge und ausgewählte Datenquellen bleiben beim Update erhalten. Beide HA-Versionen wurden mit einem simulierten bestehenden Eintrag geprüft.
+
 [HACS-Versionierung](https://www.hacs.xyz/docs/publish/start/#versions) · [HACS-Repositorystruktur](https://www.hacs.xyz/docs/publish/integration/) · [Marketplace-Updates](https://www.home-assistant.io/integrations/marketplace/#updating-repositories)
 
 ## Übergabe an das Kiosk-Projekt

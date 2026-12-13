@@ -22,7 +22,7 @@ Benötigt Home Assistant **2026.10.4 oder neuer**. Das Projekt ist für ein eige
 ## Einrichtung
 
 1. Im Apple Account ein [App-spezifisches Passwort](https://support.apple.com/de-de/102654) erstellen. Die Apple-Account-E-Mail und dieses Passwort direkt in Home Assistant eintragen. Für iCloud sind `https://contacts.icloud.com/` und `https://caldav.icloud.com/` vorbelegt. Ein leeres Adressfeld deaktiviert diesen Dienst.
-2. Adressbücher, Kalender und gegebenenfalls Aufgabenlisten auswählen. Die Optionen enthalten auch das Intervall für Kalender und Aufgaben (Standard 15 Minuten), den Kontaktabgleich (Standard 6 Stunden), Vornamen bei Geburtstagen und die Anzeige erledigter Aufgaben.
+2. Adressbücher, Kalender und gegebenenfalls Aufgabenlisten auswählen. Die Optionen enthalten auch das Intervall für Kalender und Aufgaben (Standard 15 Minuten), den Kontaktabgleich (Standard 6 Stunden), die Kurzform für Geburtstage und die Anzeige erledigter Aufgaben.
 3. Die Auswahl und Intervalle später über **Konfigurieren** ändern. **Neu konfigurieren** aktualisiert Server, Zugang und die Liste der verfügbaren Quellen. Bei einer abgelehnten Anmeldung bietet Home Assistant eine erneute Authentifizierung an.
 
 Andere HTTPS-DAV-Dienste mit Basic-Authentifizierung lassen sich ebenfalls testen. Der Dialog akzeptiert eine Dienst-URL oder die direkte URL eines Adressbuchs bzw. Kalenders. [CardDAV](https://www.rfc-editor.org/rfc/rfc6352.html) · [CalDAV](https://www.rfc-editor.org/rfc/rfc4791.html)
@@ -37,13 +37,13 @@ Sind deine Erinnerungen bereits als `todo.*` in Home Assistant vorhanden, wähle
 
 - Termine über die native Kalenderansicht, Kalenderkarten oder `calendar.get_events` abfragen. Die Integration liest den angefragten Zeitraum und expandiert Terminserien. Die Entität hält den aktuellen oder nächsten Termin aus einem 32-Tage-Fenster bereit.
 - Aufgaben über die native Aufgabenliste oder `todo.get_items` abfragen. Der Status zählt offene Aufgaben. Fälligkeit, Beschreibung und Abschluss werden übernommen, soweit die Quelle sie liefert.
-- Der Geburtstagssensor liefert die Anzahl und die Attribute `date` (`YYYY-MM-DD`) und `names` (Liste). Er rechnet in der Home-Assistant-Zeitzone um Mitternacht neu. Der 29. Februar zählt in Schaltjahren am 29. Februar.
+- **Apple DAV Geburtstage heute** liefert die Anzahl und die Attribute `date` (`YYYY-MM-DD`) und `names` (Liste). Ein Eintrag sieht etwa wie **Mara Beispiel (34 Jahre)** aus. Die Integration verwendet die verfügbaren Vor- und Nachnamen und ergänzt das Alter bei gültigem Geburtsjahr. Bei einem Datum ohne Jahr sowie bei Apples Kennzeichnung für ein weggelassenes Jahr entfällt der Alterszusatz. Um Mitternacht in der Zeitzone von Home Assistant wechselt die Anzeige zum neuen Tag. Der 29. Februar zählt in Schaltjahren am 29. Februar.
 - Die Antwort von `apple_dav_connect.find_contacts` enthält `contacts` und `total`. Die Suche erwartet mindestens zwei Zeichen im Feld `name`, optional `limit` (1 bis 50). Sie liefert Anzeigenamen und Geburtstag ohne Jahr. Die Entitäts-IDs stehen nach der Einrichtung unter **Geräte & Dienste → Apple DAV Connect**.
 
 ## Daten und Betrieb
 
-Home Assistant speichert die Zugangsdaten in seinen lokalen Config Entries. Das GitHub-Repository enthält ausschließlich Code, Dokumentation und synthetische Tests. Der Kontaktindex bleibt im Arbeitsspeicher. Bei Kontakten fordert der Client nur Namen und Geburtstag an. Manche Server liefern vollständige vCards, aus denen der Client ausschließlich diese Felder übernimmt. Die Namensliste des Geburtstagssensors wird vom HA-Recorder ausgenommen. Die ausgewählten Daten sind für HA-Benutzer mit Zugriff auf die jeweiligen Entitäten sichtbar.
+Home Assistant speichert die Zugangsdaten in seinen lokalen Config Entries. Das GitHub-Repository enthält ausschließlich Code, Dokumentation und synthetische Tests. Der Kontaktindex bleibt im Arbeitsspeicher. Bei Kontakten fordert der Client nur Namen und Geburtstag an. Manche Server liefern vollständige vCards, aus denen der Client ausschließlich diese Felder übernimmt. Das Geburtsjahr bleibt bei der Berechnung im Arbeitsspeicher. Im Sensor erscheint nur das berechnete Alter. Der Recorder zeichnet die Geburtstagsliste mit Namen und Alter nicht auf. Die ausgewählten Daten sind für HA-Benutzer mit Zugriff auf die jeweiligen Entitäten sichtbar.
 
-Getestet mit Home Assistant Core **2026.10.4** und **2026.12.2** in separaten Testumgebungen sowie mit CardDAV und CalDAV über einen lokalen Radicale-HTTPS-Server. Die Anmeldung an einem echten iCloud-Konto und die Installation aus dem veröffentlichten Repository stehen aus.
+Getestet mit Home Assistant Core **2026.10.4** und **2026.12.2** in separaten Testumgebungen sowie mit CardDAV und CalDAV über einen lokalen Radicale-HTTPS-Server. Die Erstversion wurde im Marketplace installiert und las iCloud-Geburtstage auf der Zielinstanz. Die neue Anzeige mit Nachname und Alter wurde mit synthetischen Kontakten geprüft. Der Live-Abgleich dieser Anzeige folgt nach dem Update.
 
 [Entwicklung, Veröffentlichung und Übergabe](docs/ENTWICKLUNG.md) · [Änderungsprotokoll](docs/CHANGELOG.md)

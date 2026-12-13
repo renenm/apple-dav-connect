@@ -14,33 +14,52 @@ from yarl import URL
 from .dav import CARD, DAV, XML_NS, Collection, DavClient, DavError, propfind
 
 MEMBERS = propfind("<d:resourcetype/><d:getetag/>")
-DATE_PATTERN = re.compile(r"(?:\d{4}-?|--)(\d{2})-?(\d{2})(?:T.*)?")
+DATE_PATTERN = re.compile(
+    r"(?:(?P<year>[0-9]{4})-?|--)(?P<month>[0-9]{2})-?(?P<day>[0-9]{2})(?:T.*)?"
+)
+APPLE_OMIT_YEAR = 1604
 STRUCTURED_NAME = re.compile(r"((?:\\.|[^;\\])*)(?:;|$)")
 
 
 @dataclass(frozen=True)
 class Contact:
-    """The subset retained in memory, omitting contact details and birth years."""
+    """Names and birthday information retained only in memory."""
 
     key: str
     name: str
     given_name: str | None
     birthday: tuple[int, int] | None
+    family_name: str | None = None
+    birth_year: int | None = None
 
     def display_name(self, first_name_only: bool) -> str:
         if first_name_only:
             return self.given_name or self.name.split()[0]
+        if self.given_name and self.family_name:
+            return f"{self.given_name} {self.family_name}"
         return self.name
+
+    def birthday_label(self, year: int, first_name_only: bool) -> str:
+        """Format the name and the age reached on the birthday in this year."""
+        name = self.display_name(first_name_only)
+        if first_name_only or self.birth_year is None or self.birth_year > year:
+            return name
+        age = year - self.birth_year
+        unit = "Jahr" if age == 1 else "Jahre"
+        return f"{name} ({age} {unit})"
 
 
 def parse_contact(key: str, card: str) -> Contact | None:
     """Unfold vCard lines and read FN, N and BDAY, including yearless dates."""
     fields = {}
+    birthday_parameters = ""
     for line in re.sub(r"\r?\n[ \t]", "", card).splitlines():
         header, _, value = line.partition(":")
         field = header.partition(";")[0].split(".")[-1].upper()
         if field in {"FN", "N", "BDAY"}:
             fields[field] = value.strip()
+            if field == "BDAY":
+                birthday_parameters = header.partition(";")[2].upper()
     parts = STRUCTURED_NAME.findall(fields.get("N", "")) + ["", ""]
     family, given = (_text(part) for part in parts[:2])
     name = _text(fields.get("FN", "")) or " ".join(
@@ -49,16 +68,42 @@ def parse_contact(key: str, card: str) -> Contact | None:
     if not name:
         return None
 
-    birthday = None
-    if match := DATE_PATTERN.fullmatch(fields.get("BDAY", "")):
-        month, day = map(int, match.groups())
-        try:
-            date(2000, month, day)
-        except ValueError:
-            pass
-        else:
-            birthday = (month, day)
-    return Contact(key, name, given or None, birthday)
+    birthday, birth_year = _parse_birthday(fields.get("BDAY", ""), birthday_parameters)
+    return Contact(
+        key,
+        name,
+        given or None,
+        birthday,
+        family_name=family or None,
+        birth_year=birth_year,
+    )
+
+
+def _parse_birthday(
+    value: str, parameters: str
+) -> tuple[tuple[int, int] | None, int | None]:
+    match = DATE_PATTERN.fullmatch(value)
+    if not match:
+        return None, None
+    month, day = int(match["month"]), int(match["day"])
+    try:
+        # Validate a recurring day without discarding February 29.
+        date(2000, month, day)
+    except ValueError:
+        return None, None
+    birthday = (month, day)
+    year = int(match["year"] or 0)
+    # Some imported Apple cards retain the placeholder after losing its parameter.
+    if year in (0, APPLE_OMIT_YEAR) or any(
+        item.partition("=")[0].strip() == "X-APPLE-OMIT-YEAR"
+        for item in parameters.split(";")
+    ):
+        return birthday, None
+    try:
+        date(year, month, day)
+    except ValueError:
+        return birthday, None
+    return birthday, year
 
 
 def _text(value: str) -> str:

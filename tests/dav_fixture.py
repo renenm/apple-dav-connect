@@ -62,6 +62,7 @@ class DavFixture:
         self.no_tasks = False
         self.deny = False
         self.contacts_empty = False
+        self.contact_birth_year = None
         self.contacts_etag = "v1"
         self.bad_card = False
         self.calendar_failure = False
@@ -185,12 +186,16 @@ class DavFixture:
         assert '<a:prop name="BDAY"/>' in body and card_path in body
         if self.bad_card:
             return Response(multistatus())
-        birthday = dt_util.as_local(self.now).strftime("%m%d")
+        birthday = dt_util.as_local(self.now).strftime("--%m%d")
+        if self.contact_birth_year is not None:
+            birthday = dt_util.as_local(self.now).strftime(
+                f"{self.contact_birth_year:04d}-%m-%d"
+            )
         card = f"""BEGIN:VCARD
 VERSION:3.0
 FN:Alma Beispiel
 N:Beispiel;Alma;;;
-BDAY:--{birthday}
+BDAY:{birthday}
 EMAIL:alma@example.invalid
 END:VCARD"""
         return Response(

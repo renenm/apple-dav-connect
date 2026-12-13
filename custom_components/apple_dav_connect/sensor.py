@@ -42,6 +42,7 @@ class ContactCount(DavEntity, SensorEntity):
 class BirthdaysToday(DavEntity, SensorEntity):
     """Expose today's birthday names and roll the date over locally at midnight."""
 
+    _attr_has_entity_name = True
     _attr_translation_key = "birthdays_today"
     _attr_icon = "mdi:cake-variant-outline"
     _unrecorded_attributes = frozenset({"names"})
@@ -49,7 +50,7 @@ class BirthdaysToday(DavEntity, SensorEntity):
     def __init__(self, entry: AppleDavEntry) -> None:
         super().__init__(entry.runtime_data.contacts)
         self._attr_unique_id = f"{entry.entry_id}_birthdays_today"
-        self._first_name = entry.options.get(FIRST_NAME_ONLY, True)
+        self._first_name = entry.options.get(FIRST_NAME_ONLY, False)
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -76,7 +77,7 @@ class BirthdaysToday(DavEntity, SensorEntity):
             return
         names = sorted(
             (
-                contact.display_name(self._first_name)
+                contact.birthday_label(now.year, self._first_name)
                 for contact in self.coordinator.data
                 if contact.birthday == (now.month, now.day)
             ),

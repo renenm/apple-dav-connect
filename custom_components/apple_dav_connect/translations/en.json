@@ -22,7 +22,7 @@
           "native_todo": "Existing Home Assistant to-do lists",
           "calendar_interval": "Refresh calendars and tasks every",
           "contact_interval": "Refresh contacts every",
-          "first_name_only": "Show only first names for birthdays",
+          "first_name_only": "Show only first names without ages for birthdays",
           "include_completed": "Show completed tasks"
         },
         "data_description": {
@@ -77,7 +77,7 @@
           "native_todo": "Existing Home Assistant to-do lists",
           "calendar_interval": "Refresh calendars and tasks every",
           "contact_interval": "Refresh contacts every",
-          "first_name_only": "Show only first names for birthdays",
+          "first_name_only": "Show only first names without ages for birthdays",
           "include_completed": "Show completed tasks"
         },
         "data_description": {
