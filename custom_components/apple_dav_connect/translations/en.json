@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect Apple DAV",
-        "description": "For iCloud, keep the default URLs and enter your Apple Account email and an [app-specific password](https://support.apple.com/en-us/102654). Leave a URL empty to disable that service.",
+        "description": "For iCloud, keep the default URLs and enter your Apple Account email and an [app-specific password]({app_password_url}). Leave a URL empty to disable that service.",
         "data": {
           "username": "Apple Account email or username",
           "password": "App-specific password",

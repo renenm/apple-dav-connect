@@ -19,6 +19,8 @@ Benötigt Home Assistant **2026.10.4 oder neuer**. Das Projekt ist für ein eige
 2. **Apple DAV Connect** installieren und einem gegebenenfalls angezeigten Core-Neustart folgen.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **Apple DAV Connect** öffnen.
 
+GitHub Actions prüft die Integration mit Hassfest, dem HACS-Validator und Tests auf zwei Home-Assistant-Versionen. Beim HACS-Validator ist die Lizenzprüfung für den Standardkatalog ausgenommen, da die Integration als eigenes Repository hinzugefügt wird. [HACS-Prüfregeln](https://www.hacs.xyz/docs/publish/action/#ignorable-checks)
+
 ## Einrichtung
 
 1. Im Apple Account ein [App-spezifisches Passwort](https://support.apple.com/de-de/102654) erstellen. Die Apple-Account-E-Mail und dieses Passwort direkt in Home Assistant eintragen. Für iCloud sind `https://contacts.icloud.com/` und `https://caldav.icloud.com/` vorbelegt. Ein leeres Adressfeld deaktiviert diesen Dienst.

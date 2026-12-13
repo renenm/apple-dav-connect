@@ -93,6 +93,14 @@ async def verify_flow(hass, fixture):
     )
 
     form = await manager.flow.async_init(DOMAIN, context={"source": "user"})
+    description_key = f"component.{DOMAIN}.config.step.user.description"
+    english = await translation.async_get_translations(hass, "en", "config", [DOMAIN])
+    for translations in (labels, english):
+        description = translations[description_key]
+        assert "({app_password_url})" in description
+        assert "](https://support.apple.com/102654)" in description.format(
+            **form["description_placeholders"]
+        )
     creds = {
         "username": "fake@example.invalid",
         "password": secrets.token_hex(8),

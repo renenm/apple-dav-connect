@@ -17,6 +17,7 @@ from homeassistant.core import (
     SupportsResponse,
 )
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
@@ -36,6 +37,7 @@ from .contacts import Contact, ContactReader
 from .coordinator import coordinator_for
 from .dav import Collection, DavClient, Protocol
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = (Platform.CALENDAR, Platform.SENSOR, Platform.TODO)
 
 

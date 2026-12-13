@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Apple DAV verbinden",
-        "description": "Für iCloud sind die Server bereits eingetragen. Gib die vollständige Apple-Account-E-Mail und ein [App-spezifisches Passwort](https://support.apple.com/de-de/102654) ein. Ein leeres Adressfeld deaktiviert diesen Dienst.",
+        "description": "Für iCloud sind die Server bereits eingetragen. Gib die vollständige Apple-Account-E-Mail und ein [App-spezifisches Passwort]({app_password_url}) ein. Ein leeres Adressfeld deaktiviert diesen Dienst.",
         "data": {
           "username": "Apple-Account-E-Mail oder Benutzername",
           "password": "App-spezifisches Passwort",

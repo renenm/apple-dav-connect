@@ -41,3 +41,5 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # This integration is distributed as a custom repository.
+          ignore: license

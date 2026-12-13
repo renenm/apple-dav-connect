@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## Unveröffentlicht
+
+- Der Apple-Hilfelink nutzt einen Platzhalter in beiden Übersetzungen, wie Hassfest es verlangt. Das Konfigurationsschema kennzeichnet die Einrichtung über den Home-Assistant-Dialog.
+- GitHub-Beschreibung und Topics ergänzt. Der HACS-Validator führt für dieses benutzerdefinierte Repository alle Prüfungen bis auf die Lizenzanforderung des Standardkatalogs aus.
+- Je 32 Tests auf Home Assistant Core 2026.10.4 und 2026.12.2 lokal bestanden, einschließlich des Apple-Hilfelinks in beiden Sprachfassungen des Einrichtungsdialogs.
+
 ## 0.1.1 · 2026-12-13
 
 - **Apple DAV Geburtstage heute** hat einen Anzeigenamen und listet die verfügbaren Vor- und Nachnamen mit dem berechneten Alter. Ein fehlender Namensbestandteil oder ein unbekanntes Geburtsjahr wird ausgelassen. Apples Platzhalter für weggelassene Jahre wird erkannt.

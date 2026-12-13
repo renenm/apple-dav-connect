@@ -49,6 +49,8 @@ from .const import (
 )
 from .dav import Collection, DavError, Protocol
 
+APPLE_APP_PASSWORD_URL = "https://support.apple.com/102654"
+
 
 def _collection_options(
     collections: Mapping[str, Collection], current: Mapping[str, Any]
@@ -219,7 +221,12 @@ class AppleDavConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         fields[vol.Required(vol.Secret(CONF_PASSWORD))] = str
         return self.async_show_form(
-            step_id=step, data_schema=vol.Schema(fields), errors=errors
+            step_id=step,
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders=(
+                {"app_password_url": APPLE_APP_PASSWORD_URL} if step == "user" else None
+            ),
         )
 
     async def _discover(
