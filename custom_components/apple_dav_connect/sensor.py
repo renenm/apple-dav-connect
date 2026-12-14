@@ -1,6 +1,8 @@
 """Native aggregate sensors for the selected CardDAV address books."""
 
-from datetime import datetime
+from abc import abstractmethod
+from datetime import date, datetime, timedelta
+from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant, callback
@@ -12,6 +14,8 @@ from . import AppleDavEntry
 from .const import FIRST_NAME_ONLY
 from .coordinator import DavEntity
 
+BIRTHDAY_LOOKAHEAD_DAYS = 10
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -19,18 +23,22 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     if entry.runtime_data.contacts is not None:
-        async_add_entities([ContactCount(entry), BirthdaysToday(entry)])
+        async_add_entities(
+            [ContactCount(entry), BirthdaysToday(entry), BirthdaysUpcoming(entry)]
+        )
 
 
 class ContactCount(DavEntity, SensorEntity):
     """Show the count without putting the contact index in HA state attributes."""
 
+    _attr_has_entity_name = True
     _attr_translation_key = "contacts"
     _attr_icon = "mdi:contacts-outline"
 
     def __init__(self, entry: AppleDavEntry) -> None:
         super().__init__(entry.runtime_data.contacts)
         self._attr_unique_id = f"{entry.entry_id}_contacts"
+        self.entity_id = "sensor.apple_dav_contacts"
 
     @property
     def native_value(self) -> int | None:
@@ -39,17 +47,16 @@ class ContactCount(DavEntity, SensorEntity):
         return len(self.coordinator.data)
 
 
-class BirthdaysToday(DavEntity, SensorEntity):
-    """Expose today's birthday names and roll the date over locally at midnight."""
+class BirthdaySensor(DavEntity, SensorEntity):
+    """Refresh birthday data on contact updates and at local midnight."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "birthdays_today"
     _attr_icon = "mdi:cake-variant-outline"
-    _unrecorded_attributes = frozenset({"names"})
 
     def __init__(self, entry: AppleDavEntry) -> None:
         super().__init__(entry.runtime_data.contacts)
-        self._attr_unique_id = f"{entry.entry_id}_birthdays_today"
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_translation_key}"
+        self.entity_id = f"sensor.apple_dav_{self._attr_translation_key}"
         self._first_name = entry.options.get(FIRST_NAME_ONLY, False)
 
     async def async_added_to_hass(self) -> None:
@@ -75,16 +82,54 @@ class BirthdaysToday(DavEntity, SensorEntity):
             self._attr_native_value = None
             self._attr_extra_state_attributes = None
             return
-        names = sorted(
-            (
-                contact.birthday_label(now.year, self._first_name)
-                for contact in self.coordinator.data
-                if contact.birthday == (now.month, now.day)
-            ),
-            key=str.casefold,
+        self._attr_native_value, self._attr_extra_state_attributes = (
+            self._birthday_state(now.date())
         )
-        self._attr_native_value = len(names)
-        self._attr_extra_state_attributes = {
-            "date": now.date().isoformat(),
-            "names": names,
+
+    def _birthday_names(self, days: list[date]) -> dict[date, list[str]]:
+        dates_by_birthday = {(day.month, day.day): day for day in days}
+        names = {day: [] for day in days}
+        for contact in self.coordinator.data:
+            if (day := dates_by_birthday.get(contact.birthday)) is not None:
+                names[day].append(contact.birthday_label(day.year, self._first_name))
+        for labels in names.values():
+            labels.sort(key=str.casefold)
+        return names
+
+    @abstractmethod
+    def _birthday_state(self, today: date) -> tuple[int, dict[str, Any]]:
+        """Return the count and attributes for the local calendar date."""
+
+
+class BirthdaysToday(BirthdaySensor):
+    """Expose today's birthday names."""
+
+    _attr_translation_key = "birthdays_today"
+    _unrecorded_attributes = frozenset({"names"})
+
+    def _birthday_state(self, today: date) -> tuple[int, dict[str, Any]]:
+        names = self._birthday_names([today])[today]
+        return len(names), {"date": today.isoformat(), "names": names}
+
+
+class BirthdaysUpcoming(BirthdaySensor):
+    """Expose birthdays grouped by date for the next ten local calendar days."""
+
+    _attr_translation_key = "birthdays_upcoming"
+    _unrecorded_attributes = frozenset({"days"})
+
+    def _birthday_state(self, today: date) -> tuple[int, dict[str, Any]]:
+        days = [
+            today + timedelta(days=offset)
+            for offset in range(1, BIRTHDAY_LOOKAHEAD_DAYS + 1)
+        ]
+        names_by_day = self._birthday_names(days)
+        return sum(len(names) for names in names_by_day.values()), {
+            "start_date": days[0].isoformat(),
+            "end_date": days[-1].isoformat(),
+            "days": [
+                {"date": day.isoformat(), "names": names}
+                for day, names in names_by_day.items()
+                if names
+            ],
         }

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import struct
 from pathlib import Path
 
@@ -23,10 +24,14 @@ def test_release_metadata_and_brand():
     assert manifest["domain"] == NAME and manifest["name"] == hacs["name"]
     assert manifest["config_flow"] is True
     assert set(manifest) >= {"documentation", "issue_tracker", "codeowners", "version"}
-    assert AwesomeVersion(manifest["version"]).valid
+    version = manifest["version"]
+    assert re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version)
+    changelog = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
+    current_release = re.search(r"^## ([0-9.]+) · ", changelog, re.MULTILINE)
+    assert current_release and current_release[1] == version
     assert AwesomeVersion(hacs["homeassistant"]).valid
     if os.environ.get("GITHUB_REF_TYPE") == "tag":
-        assert os.environ["GITHUB_REF_NAME"] == f"v{manifest['version']}"
+        assert os.environ["GITHUB_REF_NAME"] == f"v{version}"
     for filename, size in (("icon.png", 256), ("icon@2x.png", 512)):
         data = (folder / "brand" / filename).read_bytes()
         assert data[:8] == b"\x89PNG\r\n\x1a\n"

@@ -1,10 +1,13 @@
 # Änderungsprotokoll
 
-## Unveröffentlicht
+## 0.2.0 · 2026-12-14
 
+- **Apple DAV Geburtstage der nächsten 10 Tage** enthält Geburtstage von morgen bis einschließlich Tag 10. Das Attribut `days` gruppiert Namen und Alter nach ISO-Kalendertag. Beide Sensoren verwenden die Home-Assistant-Zeitzone und aktualisieren sich um Mitternacht.
+- Neue Kontaktsensoren und Geburtstagssensoren haben lesbare Standard-IDs. Bereits registrierte IDs und die Attribute des bisherigen Tagessensors bleiben gültig.
+- Veröffentlichungen verwenden `MAJOR.MINOR.PATCH`. Nach dem Push eines Versions-Tags veröffentlicht die grüne Pipeline eine stabile GitHub Release mit den passenden Versionshinweisen.
 - Der Apple-Hilfelink nutzt einen Platzhalter in beiden Übersetzungen, wie Hassfest es verlangt. Das Konfigurationsschema kennzeichnet die Einrichtung über den Home-Assistant-Dialog.
 - GitHub-Beschreibung und Topics ergänzt. Der HACS-Validator führt für dieses benutzerdefinierte Repository alle Prüfungen bis auf die Lizenzanforderung des Standardkatalogs aus.
-- Je 32 Tests auf Home Assistant Core 2026.10.4 und 2026.12.2 lokal bestanden, einschließlich des Apple-Hilfelinks in beiden Sprachfassungen des Einrichtungsdialogs.
+- Je 33 Tests auf Home Assistant Core 2026.10.4 und 2026.12.2 lokal bestanden. Beide Sensoren und die Markdown-Karte zusätzlich mit synthetischen CardDAV-Kontakten von Radicale über HTTPS geprüft. Der iCloud-Abgleich auf der Zielinstanz folgt nach der Installation.
 
 ## 0.1.1 · 2026-12-13
 

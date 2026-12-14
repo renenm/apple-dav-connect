@@ -98,6 +98,9 @@
       },
       "birthdays_today": {
         "name": "Apple DAV birthdays today"
+      },
+      "birthdays_upcoming": {
+        "name": "Apple DAV birthdays in the next 10 days"
       }
     }
   },
